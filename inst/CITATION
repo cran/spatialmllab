@@ -1,0 +1,13 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{spatialmllab}: Spatial Validation, Geographically Weighted Regression and Area of Applicability",
+  author = person("Yusuf", "Eminoğlu", comment = c(ORCID = "0009-0005-6000-2934")),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://gitlab.com/geophilo1/spatialmllab",
+  textVersion = paste0(
+    "Eminoğlu, Y. (2026). spatialmllab: Spatial Validation, Geographically Weighted ",
+    "Regression and Area of Applicability. R package version ", meta$Version,
+    ". https://gitlab.com/geophilo1/spatialmllab"
+  )
+)

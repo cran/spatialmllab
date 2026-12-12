@@ -1,0 +1,38 @@
+Package: spatialmllab
+Type: Package
+Title: Spatial Validation, Local Regression and Area of Applicability
+Version: 0.1.0
+Authors@R: 
+    person("Yusuf", "Eminoğlu", email = "geospacephilo@gmail.com",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0009-0005-6000-2934"))
+Description: The analytical core of the 'QGIS' plugin '02SpatialML' in base R.
+    Validation designs for spatial prediction (random k-fold, square and
+    hexagonal blocks, coordinate clusters, buffered leave-one-out and k-fold
+    nearest-neighbour distance matching after Linnenbrink et al. (2024)
+    <doi:10.5194/gmd-17-5897-2024>), nearest-neighbour distance diagnostics with
+    the Wasserstein distance (Mila et al. (2022) <doi:10.1111/2041-210X.13851>),
+    empirical semivariograms with Cressie weighted least squares fits,
+    ordinary least squares, geographically weighted regression and multiscale
+    geographically weighted regression (Fotheringham, Yang and Kang (2017)
+    <doi:10.1080/24694452.2017.1352480>), cross-validation metrics, Moran's I of
+    residuals, and the dissimilarity index and area of applicability of Meyer
+    and Pebesma (2021) <doi:10.1111/2041-210X.13650>. Reads the plugin's run
+    manifest and sample table and reproduces its reference values.
+License: GPL (>= 2)
+URL: https://gitlab.com/geophilo1/spatialmllab
+Depends: R (>= 4.1.0)
+Imports: stats, tools, utils
+Suggests: jsonlite, knitr, rmarkdown, sf, terra, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-GB
+Config/roxygen2/version: 8.1.1
+NeedsCompilation: no
+Packaged: 2026-11-19 20:37:32 UTC; YE
+Author: Yusuf Eminoğlu [aut, cre, cph] (ORCID:
+    <https://orcid.org/0009-0005-6000-2934>)
+Maintainer: Yusuf Eminoğlu <geospacephilo@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-12 11:50:07 UTC
