@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# The reference_v1 study of the QGIS plugin zero2spatialml (shipped in inst/extdata).
+# The bundled reference_v1 study (shipped in inst/extdata).
 
 ref_file <- function(...) {
   path <- system.file("extdata", ..., package = "spatialmllab")
@@ -9,11 +9,11 @@ ref_file <- function(...) {
 
 #' The reference sample table
 #'
-#' The 400 samples of the plugin's demo landscape (seed 7): a synthetic 12 km x 12 km
+#' The 400 samples of the bundled demo landscape (seed 7): a synthetic 12 km x 12 km
 #' landscape on a 50 m grid in EPSG:32635 whose target follows the planted truth
 #' \deqn{y = 2 + 3\sin(\pi c_2) + \left(1 + \tfrac{2u}{L}\right) c_1 + 1.5\,\mathbf{1}[c_4 = 2] + \varepsilon_s + \varepsilon}
 #' with samples drawn in eight clusters across the western two thirds. `c4` is categorical and
-#' stored as the integer codes `0..3` of its sorted levels, as in the plugin.
+#' stored as the integer codes `0..3` of its sorted levels.
 #'
 #' @return A data frame with columns `fid`, `x`, `y`, `target`, `c1` to `c5`.
 #' @examples
@@ -25,7 +25,7 @@ reference_samples <- function() {
 
 #' The reference fold vectors
 #'
-#' Fold vectors of the reference study written by the plugin (`random`, `blocks_2000`,
+#' Fold vectors of the reference study (`random`, `blocks_2000`,
 #' `cluster`, `knndm`; seed 42, \eqn{k = 5}), converted to `1..k`.
 #'
 #' @return A named list of `sml_folds` objects.
@@ -57,9 +57,9 @@ test_ids_of <- function(folds) test_ids(folds)
 #'
 #' Cell centres of the 240 x 240 demo grid (50 m cells, \eqn{x_{min} = 500000},
 #' \eqn{y_{max} = 4262000}): every cell is valid, and 20 000 cells are picked at evenly spaced
-#' positions of the row-major cell order, as the plugin's `CovariateStack.valid_cells` does.
+#' positions of the row-major cell order (see [grid_xy()]).
 #'
-#' @param max_points Number of locations (20 000 in the plugin).
+#' @param max_points Number of locations.
 #' @return A two-column matrix of coordinates.
 #' @examples
 #' dim(reference_prediction_xy())
@@ -71,7 +71,7 @@ reference_prediction_xy <- function(max_points = 20000L) {
 
 #' Regular subsample of raster cell centres
 #'
-#' The rule the plugin uses to pick prediction locations from a covariate grid: a stride is
+#' The rule used to pick prediction locations from a covariate grid: a stride is
 #' chosen so that at most four times `max_points` cells remain, and when more than
 #' `max_points` remain, cells at the evenly spaced positions
 #' \eqn{\lfloor i\,(m-1)/(\text{max\_points}-1) \rfloor} of the row-major order are kept. All

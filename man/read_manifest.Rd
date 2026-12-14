@@ -2,7 +2,7 @@
 % Please edit documentation in R/manifest.R
 \name{read_manifest}
 \alias{read_manifest}
-\title{Read a 02SpatialML run manifest}
+\title{Read a run manifest}
 \usage{
 read_manifest(path, table = TRUE)
 }
@@ -17,10 +17,14 @@ list of \code{sml_folds}), \code{table} (data frame with \code{fid}, \code{x}, \
 covariates, or \code{NULL}), \code{cat} (named level counts) and \code{hash_ok}.
 }
 \description{
-Reads the JSON run manifest (schema 1) written by the QGIS plugin and, when present, the
+Reads a JSON run manifest (schema 1) and, when present, the
 sample table stored beside it (\verb{<name>.table.npz}). The table hash is checked against the
 manifest (R 4.5.0 or later) and every fold set is converted to an \code{sml_folds} object, so a
 study can be re-run in R with the same validation designs. Needs the jsonlite package.
+}
+\details{
+The \code{software} block records the versions of the writing application; its keys are free-form
+and kept as read, so schema 1 manifests written with other or older key names are accepted.
 }
 \examples{
 if (requireNamespace("jsonlite", quietly = TRUE)) {

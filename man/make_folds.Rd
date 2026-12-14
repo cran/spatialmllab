@@ -15,7 +15,8 @@ make_folds(
 )
 }
 \arguments{
-\item{xy}{Two-column matrix or data frame of projected coordinates (metres).}
+\item{xy}{Two-column matrix or data frame of projected coordinates (metres); coordinates that
+look like longitude and latitude give a warning.}
 
 \item{scheme}{One of \code{"random"}, \code{"blocks"}, \code{"hex"}, \code{"cluster"}, \code{"bloo"}, \code{"knndm"}.}
 
@@ -27,7 +28,7 @@ make_folds(
 
 \item{pred_xy}{Prediction locations (\code{"knndm"}), a two-column matrix.}
 
-\item{seed}{Integer seed.}
+\item{seed}{Integer seed (block designs: only breaks ties between blocks of equal size).}
 }
 \value{
 An object of class \code{sml_folds}: a list with \code{scheme}, \code{k}, \code{fold} (integer fold of
@@ -44,7 +45,9 @@ minimum, so a translation of the samples gives the same folds.
 \item{\code{blocks}}{square blocks of side \code{size} anchored at the sample extent minimum;
 blocks are shuffled with the seed, sorted by sample count (largest first, stable) and
 each goes to the fold with the fewest samples so far (Roberts et al. 2017; Valavi et
-al. 2019).}
+al. 2019). The seed only orders blocks that hold the same number of samples, so when the
+block counts differ the folds are the same for every seed; to vary the assignment, vary
+\code{size}.}
 \item{\code{hex}}{pointy-top hexagons with the area of a \code{size} x \code{size} square, same balance.}
 \item{\code{cluster}}{k-means++ on the coordinates, one fold per cluster (Brenning 2012).}
 \item{\code{bloo}}{buffered leave-one-out: sample \eqn{i} is tested alone and every sample
@@ -59,11 +62,11 @@ prediction-to-sample distribution is kept (folds larger than half the samples ar
 allowed). When a one-sided Kolmogorov-Smirnov test does not show that samples are closer
 to each other than prediction locations are to samples (\eqn{p \ge 0.05}), the random
 k-fold design is returned. The kNNDM assignment involves no random draw, so it equals
-the plugin's assignment exactly.}
+the reference assignment exactly.}
 }
 
 The random, block and cluster designs use R's random number generator, so their fold
-labels differ from the plugin's (which uses NumPy's PCG64) for the same seed; the block
+labels differ from those of the Python reference implementation (which uses NumPy's PCG64) for the same seed; the block
 membership and the kNNDM folds do not depend on the generator. The caller's random number
 stream is left unchanged.
 }

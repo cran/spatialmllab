@@ -1,13 +1,12 @@
-# Reference values: reference_v1 (written by the plugin's tools/make_reference.py and
-# tools/make_parity.py) and plugin_values (written by data-raw/make_plugin_values.py from the
-# plugin's numpy engines).
+# Reference values: reference_v1 (written by an independent Python implementation) and
+# reference_values (written by data-raw/make_reference_values.py from the same implementation).
 ref_csv <- function(...) {
   utils::read.csv(system.file("extdata", ..., package = "spatialmllab"))
 }
-scalars <- ref_csv("plugin_values", "scalars.csv")
+scalars <- ref_csv("reference_values", "scalars.csv")
 pv <- function(group, key) {
   v <- scalars$value[scalars$group == group & scalars$key == key]
-  if (length(v) != 1L) stop("no plugin value ", group, "/", key)
+  if (length(v) != 1L) stop("no reference value ", group, "/", key)
   v
 }
 # metrics.json of reference_v1, transcribed (a test checks it against the file)

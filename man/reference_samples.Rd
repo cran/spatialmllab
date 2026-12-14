@@ -10,11 +10,11 @@ reference_samples()
 A data frame with columns \code{fid}, \code{x}, \code{y}, \code{target}, \code{c1} to \code{c5}.
 }
 \description{
-The 400 samples of the plugin's demo landscape (seed 7): a synthetic 12 km x 12 km
+The 400 samples of the bundled demo landscape (seed 7): a synthetic 12 km x 12 km
 landscape on a 50 m grid in EPSG:32635 whose target follows the planted truth
 \deqn{y = 2 + 3\sin(\pi c_2) + \left(1 + \tfrac{2u}{L}\right) c_1 + 1.5\,\mathbf{1}[c_4 = 2] + \varepsilon_s + \varepsilon}
 with samples drawn in eight clusters across the western two thirds. \code{c4} is categorical and
-stored as the integer codes \verb{0..3} of its sorted levels, as in the plugin.
+stored as the integer codes \verb{0..3} of its sorted levels.
 }
 \examples{
 head(reference_samples())

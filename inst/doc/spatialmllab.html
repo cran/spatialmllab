@@ -358,12 +358,12 @@ spatialmllab</h1>
 
 
 
-<p>This vignette runs the reference study of the QGIS plugin 02SpatialML
-in R: it compares validation designs by their nearest-neighbour distance
-distributions, cross-validates an OLS baseline on each design, fits a
-geographically weighted regression and computes the area of
-applicability. Every number printed here is also checked against the
-plugin’s values in the package tests.</p>
+<p>This vignette runs a bundled reference study in R: it compares
+validation designs by their nearest-neighbour distance distributions,
+cross-validates an OLS baseline on each design, fits a geographically
+weighted regression and computes the area of applicability. Every number
+printed here is also checked against reference values from an
+independent Python implementation in the package tests.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(spatialmllab)</span></code></pre></div>
 <div id="the-reference-landscape" class="section level2">
 <h2>The reference landscape</h2>
@@ -406,7 +406,7 @@ design.</p>
 <p>Four designs with <span class="math inline">k = 5</span> folds:
 random, square blocks of 2 km, k-means clusters of the coordinates and
 kNNDM. Random, block and cluster assignments depend on the random number
-generator; kNNDM does not, and the call below returns the plugin’s fold
+generator; kNNDM does not, and the call below returns the reference fold
 vector exactly.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>folds <span class="ot">&lt;-</span> <span class="fu">reference_folds</span>()</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>knn <span class="ot">&lt;-</span> <span class="fu">make_folds</span>(xy, <span class="st">&quot;knndm&quot;</span>, <span class="at">k =</span> <span class="dv">5</span>, <span class="at">pred_xy =</span> pred)</span>
@@ -467,8 +467,8 @@ designs that match the prediction task.</p>
 w_{ij} = \left(1 - (d_{ij}/d_{k})^2\right)^2 \mathbf{1}[d_{ij} &lt;
 d_{k}] ,
 </span></p>
-<p>at the plugin’s reference bandwidth of 80 neighbours, and with the
-bandwidth chosen by the golden-section search on</p>
+<p>at the reference bandwidth of 80 neighbours, and with the bandwidth
+chosen by the golden-section search on</p>
 <p><span class="math display">
 \mathrm{AIC_c} = 2n\ln\hat{\sigma} + n\ln 2\pi + n\,\frac{n +
 \operatorname{tr}S}{n - 2 - \operatorname{tr}S} .
@@ -517,11 +517,11 @@ eastern third of the landscape, moves points outside the AOA.</p>
 <span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt; 9          0       TRUE   1.349284       FALSE</span></span>
 <span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt; 10         0       TRUE   1.326482       FALSE</span></span></code></pre></div>
 </div>
-<div id="reading-a-plugin-run" class="section level2">
-<h2>Reading a plugin run</h2>
-<p><code>read_manifest()</code> reads the JSON run manifest and the
-sample table the plugin writes, checks the table hash and returns the
-fold sets, so the study can be rerun in R on the same folds.</p>
+<div id="reading-a-run-manifest" class="section level2">
+<h2>Reading a run manifest</h2>
+<p><code>read_manifest()</code> reads a JSON run manifest (schema 1) and
+the sample table beside it, checks the table hash and returns the fold
+sets, so the study can be rerun in R on the same folds.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">read_manifest</span>(<span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;manifest&quot;</span>, <span class="st">&quot;reference_run.json&quot;</span>,</span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>                               <span class="at">package =</span> <span class="st">&quot;spatialmllab&quot;</span>))</span>
 <span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>m</span>

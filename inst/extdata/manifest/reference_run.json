@@ -1761,11 +1761,10 @@
  "schema": 1,
  "seed": 42,
  "software": {
+  "application": "reference fixture",
   "gdal": null,
   "numpy": "2.4.6",
-  "plugin": "reference fixture",
-  "python": "3",
-  "qgis": null
+  "python": "3"
  },
  "table": {
   "cat_levels": {

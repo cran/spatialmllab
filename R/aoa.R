@@ -29,7 +29,8 @@ expand_cat <- function(X, levels_of) {
 #' @param X Training covariates (matrix or data frame).
 #' @param weights Covariate weights (named or positional; `NULL` = all 1), for example
 #'   permutation importances.
-#' @param folds An `sml_folds` object or `NULL` (then the nearest other training row is used).
+#' @param folds An `sml_folds` object built on the same rows as `X` (one fold entry per row), or
+#'   `NULL` (then the nearest other training row is used).
 #' @param cat Named level counts of categorical covariates (codes `0..L-1`).
 #' @return An object of class `sml_aoa` with `d_bar`, `train_di`, `threshold` and the scaling.
 #' @references
@@ -44,6 +45,9 @@ expand_cat <- function(X, levels_of) {
 aoa_train <- function(X, weights = NULL, folds = NULL, cat = NULL) {
   X <- as.matrix(X)
   storage.mode(X) <- "double"
+  check_covariates(X)
+  check_cat_codes(X, cat)
+  if (!is.null(folds)) check_folds(folds, nrow(X))
   names <- colnames(X)
   p <- ncol(X)
   if (is.null(weights)) {
@@ -129,7 +133,7 @@ aoa_threshold <- function(train_di) {
 #' predict(a, nd)
 #' @export
 predict.sml_aoa <- function(object, newdata, ...) {
-  X <- as.matrix(newdata)[, object$names, drop = FALSE]
+  X <- newdata_columns(newdata, object$names)
   storage.mode(X) <- "double"
   di <- rep(NA_real_, nrow(X))
   ok <- stats::complete.cases(X)

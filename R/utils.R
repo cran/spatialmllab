@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Internal helpers: coordinate checks, distances, nearest neighbours, seeded random draws.
+# Internal helpers: input checks, distances, nearest neighbours, seeded random draws.
 
 as_xy <- function(xy, what = "xy") {
   if (inherits(xy, c("sf", "sfc"))) {
@@ -14,7 +14,82 @@ as_xy <- function(xy, what = "xy") {
   }
   storage.mode(xy) <- "double"
   if (anyNA(xy)) stop("`", what, "` contains missing coordinates.", call. = FALSE)
+  if (looks_geographic(xy)) {
+    warning(structure(class = c("sml_geographic_warning", "warning", "condition"), list(
+      message = paste0("`", what, "` looks like longitude and latitude in degrees; distances, ",
+                       "block sizes and bandwidths are taken in coordinate units, so project to ",
+                       "a metric CRS first."),
+      call = NULL)))
+  }
   unname(xy)
+}
+
+# Degrees: every x within +-180, every y within +-90 and an extent of at most 30 units on both axes
+# (a regional study in lon/lat). Projected coordinates in metres almost never fit this box.
+looks_geographic <- function(xy) {
+  if (nrow(xy) < 2L) return(FALSE)
+  rx <- range(xy[, 1L])
+  ry <- range(xy[, 2L])
+  max(abs(rx)) <= 180 && max(abs(ry)) <= 90 && diff(rx) <= 30 && diff(ry) <= 30 &&
+    (diff(rx) > 0 || diff(ry) > 0)
+}
+
+# Evaluate `expr` and let at most one coordinate-unit warning through (functions that check the
+# same coordinates several times, such as cross_validate(), warn once).
+geographic_once <- function(expr) {
+  seen <- FALSE
+  withCallingHandlers(expr, sml_geographic_warning = function(w) {
+    if (seen) invokeRestart("muffleWarning")
+    seen <<- TRUE
+  })
+}
+
+# The fold vector must have one entry per sample of the data it is used with.
+check_folds <- function(folds, n) {
+  if (!inherits(folds, "sml_folds")) {
+    stop("`folds` must be an `sml_folds` object (see make_folds() and as_folds()).", call. = FALSE)
+  }
+  if (length(folds$fold) != n) {
+    stop("The fold set has ", length(folds$fold), " entries but the data have ", n,
+         " rows; build the folds from the same samples.", call. = FALSE)
+  }
+  invisible(folds)
+}
+
+# Response: numeric, one value per row of the design matrix, no missing values.
+check_response <- function(y, n) {
+  y <- as.numeric(y)
+  if (length(y) != n) {
+    stop("`y` has ", length(y), " values but the covariates have ", n, " rows.", call. = FALSE)
+  }
+  bad <- which(!is.finite(y))
+  if (length(bad)) {
+    stop("`y` has ", length(bad), " missing or non-finite value", if (length(bad) > 1L) "s",
+         " (first at row ", bad[1L], "); remove these rows before fitting.", call. = FALSE)
+  }
+  y
+}
+
+# Covariates of a fit: no missing values (prediction keeps its own NA handling).
+check_covariates <- function(A) {
+  bad <- which(!stats::complete.cases(A))
+  if (length(bad)) {
+    stop("`X` has ", length(bad), " row", if (length(bad) > 1L) "s", " with missing values ",
+         "(first at row ", bad[1L], "); remove these rows before fitting.", call. = FALSE)
+  }
+  invisible(A)
+}
+
+# Columns of `newdata` used by a fitted model, selected by name.
+newdata_columns <- function(newdata, names) {
+  X <- as.matrix(newdata)
+  if (is.null(names)) return(X)
+  miss <- setdiff(names, colnames(X))
+  if (length(miss)) {
+    stop("`newdata` lacks the covariate", if (length(miss) > 1L) "s", " used in the fit: ",
+         paste(miss, collapse = ", "), ".", call. = FALSE)
+  }
+  X[, names, drop = FALSE]
 }
 
 shift_origin <- function(xy, origin = NULL) {

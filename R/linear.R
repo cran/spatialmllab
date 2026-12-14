@@ -64,6 +64,30 @@ cat_levels <- function(cat, names) {
   out
 }
 
+# Training data: every categorical code must have a level, i.e. the level count is at least the
+# highest code plus one (otherwise the top codes silently share the reference level's dummies).
+check_cat_codes <- function(X, cat) {
+  if (is.null(cat) || !length(cat)) return(invisible(NULL))
+  X <- as.matrix(X)
+  names <- colnames(X)
+  if (is.null(names)) names <- paste0("x", seq_len(ncol(X)) - 1L)
+  levels_of <- cat_levels(cat, names)
+  for (j in which(!is.na(levels_of))) {
+    v <- suppressWarnings(as.numeric(X[, j]))
+    v <- v[is.finite(v)]
+    if (!length(v)) next
+    if (any(v != round(v)) || min(v) < 0) {
+      stop("Categorical covariate ", names[j], " must hold integer codes 0 to L - 1.", call. = FALSE)
+    }
+    if (max(v) >= levels_of[j]) {
+      stop("Categorical covariate ", names[j], " has codes up to ", max(v), " but `cat` gives ",
+           levels_of[j], " levels; set its level count to at least ", max(v) + 1, ".",
+           call. = FALSE)
+    }
+  }
+  invisible(NULL)
+}
+
 #' AICc in the form used for GWR
 #'
 #' \deqn{\mathrm{AIC_c} = 2n\ln\hat{\sigma} + n\ln 2\pi + n\,\frac{n + \operatorname{tr}S}{n - 2 - \operatorname{tr}S},\qquad \hat{\sigma}^2 = \mathrm{RSS}/n}
@@ -91,8 +115,9 @@ aicc_gwr <- function(rss, n, trs) {
 #' \eqn{\mathrm{VIF}_j = 1/(1 - R_j^2)}.
 #'
 #' @param X Covariates (matrix or data frame).
-#' @param y Response.
-#' @param cat Named level counts of categorical covariates (see [design_matrix()]).
+#' @param y Response (no missing values).
+#' @param cat Named level counts of categorical covariates (see [design_matrix()]); a count
+#'   below the highest code plus one is an error.
 #' @return An object of class `sml_ols`.
 #' @examples
 #' s <- reference_samples()
@@ -100,9 +125,10 @@ aicc_gwr <- function(rss, n, trs) {
 #' m$coefficients
 #' @export
 ols_fit <- function(X, y, cat = NULL) {
-  A <- design_matrix(X, cat, TRUE)
-  y <- as.numeric(y)
+  check_cat_codes(X, cat)
+  A <- check_covariates(design_matrix(X, cat, TRUE))
   n <- nrow(A)
+  y <- check_response(y, n)
   k <- ncol(A)
   if (n <= k + 1L) stop("OLS needs more samples (", n, ") than coefficients plus one (", k + 1L, ").",
                         call. = FALSE)
@@ -173,8 +199,8 @@ vif <- function(A) {
 #' predict(m, s[1:3, paste0("c", 1:5)], interval = TRUE)
 #' @export
 predict.sml_ols <- function(object, newdata, interval = FALSE, level = 0.9, ...) {
-  A <- design_matrix(as.matrix(newdata)[, object$names, drop = FALSE], object$cat, TRUE)
-  fit <- unname(drop(A %*% object$coefficients))
+  A <- design_matrix(newdata_columns(newdata, object$names), object$cat, TRUE)
+  fit <-unname(drop(A %*% object$coefficients))
   if (!interval) return(fit)
   tq <- stats::qt(1 - (1 - level) / 2, object$df)
   lev <- rowSums((A %*% object$xtx_inv) * A)

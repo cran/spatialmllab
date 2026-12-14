@@ -6,7 +6,7 @@ test_that("sf points are accepted as coordinates", {
   expect_identical(f1$fold, f2$fold)
 })
 
-test_that("raster_prediction_xy follows the plugin's grid rule", {
+test_that("raster_prediction_xy follows the reference grid rule", {
   skip_if_not_installed("terra")
   r <- terra::rast(nrows = 240, ncols = 240, xmin = 500000, xmax = 512000, ymin = 4250000,
                    ymax = 4262000, vals = 1)

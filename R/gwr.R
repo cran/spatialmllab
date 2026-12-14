@@ -82,7 +82,11 @@ gwr_score <- function(A, y, D, bw, kernel, criterion = "AICc") {
 #'
 #' The search used for GWR and MGWR bandwidths (`sel_bw.golden_section` of PySAL mgwr):
 #' \eqn{\delta = 0.38197}, integer steps for adaptive kernels, stop when two scores differ by
-#' less than `tol`; scores are cached.
+#' less than `tol`; scores are cached. As in PySAL mgwr, the bounds `a` and `c` themselves are
+#' never scored: the first trial values lie inside the interval, so when the score keeps falling
+#' towards a bound the search stops at the last interior value next to it. This is kept for
+#' parity with PySAL mgwr; when `trace` ends next to a bound, compare the score at the bound
+#' directly.
 #'
 #' @param a,c Search bounds.
 #' @param fun Score function of one bandwidth (lower is better).
@@ -154,7 +158,8 @@ gwr_bounds <- function(cxy, kernel, n_vars) {
 #' [aicc_gwr()]); CV score \eqn{\frac1n\sum_i (e_i/(1 - S_{ii}))^2}. Without a bandwidth the
 #' golden-section search of PySAL mgwr is run on AICc or CV (bounds \eqn{40 + 2k} to \eqn{n}
 #' neighbours for the adaptive kernel; half the smallest to twice the largest pairwise
-#' distance for the fixed kernel). Local standard errors from
+#' distance for the fixed kernel); as in PySAL mgwr the bounds themselves are not scored (see
+#' [golden_section()]). Local standard errors from
 #' \eqn{C_i C_i^\top \hat{\sigma}^2}, \eqn{C_i = (X^\top W_i X)^{-1} X^\top W_i},
 #' \eqn{\hat{\sigma}^2 = \mathrm{RSS}/(n - \operatorname{tr}S)}; the adjusted significance level
 #' \eqn{\xi = \alpha k / \operatorname{tr}S} of da Silva & Fotheringham (2016) with the critical
@@ -167,7 +172,8 @@ gwr_bounds <- function(cxy, kernel, n_vars) {
 #' @param xy Sample coordinates (projected, metres).
 #' @param kernel `"bisquare"` (adaptive, `bandwidth` = neighbours) or `"gaussian"` (fixed,
 #'   `bandwidth` in metres).
-#' @param bandwidth Bandwidth, or `NULL` to search it.
+#' @param bandwidth Bandwidth, or `NULL` to search it. An adaptive bandwidth larger than the
+#'   number of samples gives a warning and acts as `bandwidth = n`.
 #' @param criterion `"AICc"` or `"CV"` for the search.
 #' @param cat Named level counts of categorical covariates.
 #' @param alpha Significance level for the adjusted critical \eqn{t}.
@@ -189,13 +195,22 @@ gwr_fit <- function(X, y, xy, kernel = gwr_kernels, bandwidth = NULL, criterion 
                     cat = NULL, alpha = 0.05) {
   kernel <- match.arg(kernel)
   criterion <- match.arg(criterion)
-  A <- design_matrix(X, cat, TRUE)
-  y <- as.numeric(y)
-  xy <- as_xy(xy)
+  check_cat_codes(X, cat)
+  A <- check_covariates(design_matrix(X, cat, TRUE))
   n <- nrow(A)
   k <- ncol(A)
+  y <- check_response(y, n)
+  xy <- as_xy(xy)
+  if (nrow(xy) != n) {
+    stop("`xy` has ", nrow(xy), " rows but the covariates have ", n, " rows.", call. = FALSE)
+  }
   if (n > 20000L) stop("GWR is limited to 20 000 samples.", call. = FALSE)
   if (n <= k + 2L) stop("GWR needs more samples than coefficients plus two.", call. = FALSE)
+  if (!is.null(bandwidth) && kernel == "bisquare" && bandwidth > n) {
+    warning("The bandwidth (", format(bandwidth), " neighbours) exceeds the number of samples (",
+            n, "); the adaptive kernel uses all samples, as with bandwidth = ", n, ".",
+            call. = FALSE)
+  }
   origin <- c(min(xy[, 1L]), min(xy[, 2L]))
   cxy <- shift_origin(xy, origin)
   D <- cross_dist(cxy, cxy)
@@ -275,7 +290,7 @@ gwr_coefficients_at <- function(object, xy) {
 #' predict(g, s[1:3, c("c1", "c2")], s[1:3, c("x", "y")])
 #' @export
 predict.sml_gwr <- function(object, newdata, xy, ...) {
-  A <- design_matrix(as.matrix(newdata)[, object$names, drop = FALSE], object$cat, TRUE)
+  A <- design_matrix(newdata_columns(newdata, object$names), object$cat, TRUE)
   unname(rowSums(A * gwr_coefficients_at(object, xy)))
 }
 

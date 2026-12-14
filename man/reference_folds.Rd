@@ -10,7 +10,7 @@ reference_folds()
 A named list of \code{sml_folds} objects.
 }
 \description{
-Fold vectors of the reference study written by the plugin (\code{random}, \code{blocks_2000},
+Fold vectors of the reference study (\code{random}, \code{blocks_2000},
 \code{cluster}, \code{knndm}; seed 42, \eqn{k = 5}), converted to \verb{1..k}.
 }
 \examples{

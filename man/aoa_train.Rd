@@ -12,7 +12,8 @@ aoa_train(X, weights = NULL, folds = NULL, cat = NULL)
 \item{weights}{Covariate weights (named or positional; \code{NULL} = all 1), for example
 permutation importances.}
 
-\item{folds}{An \code{sml_folds} object or \code{NULL} (then the nearest other training row is used).}
+\item{folds}{An \code{sml_folds} object built on the same rows as \code{X} (one fold entry per row), or
+\code{NULL} (then the nearest other training row is used).}
 
 \item{cat}{Named level counts of categorical covariates (codes \verb{0..L-1}).}
 }

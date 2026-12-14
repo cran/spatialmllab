@@ -25,7 +25,8 @@ gwr_fit(
 \item{kernel}{\code{"bisquare"} (adaptive, \code{bandwidth} = neighbours) or \code{"gaussian"} (fixed,
 \code{bandwidth} in metres).}
 
-\item{bandwidth}{Bandwidth, or \code{NULL} to search it.}
+\item{bandwidth}{Bandwidth, or \code{NULL} to search it. An adaptive bandwidth larger than the
+number of samples gives a warning and acts as \code{bandwidth = n}.}
 
 \item{criterion}{\code{"AICc"} or \code{"CV"} for the search.}
 
@@ -44,7 +45,8 @@ An object of class \code{sml_gwr} with \code{params}, \code{bse}, \code{tvalues}
 \code{\link[=aicc_gwr]{aicc_gwr()}}); CV score \eqn{\frac1n\sum_i (e_i/(1 - S_{ii}))^2}. Without a bandwidth the
 golden-section search of PySAL mgwr is run on AICc or CV (bounds \eqn{40 + 2k} to \eqn{n}
 neighbours for the adaptive kernel; half the smallest to twice the largest pairwise
-distance for the fixed kernel). Local standard errors from
+distance for the fixed kernel); as in PySAL mgwr the bounds themselves are not scored (see
+\code{\link[=golden_section]{golden_section()}}). Local standard errors from
 \eqn{C_i C_i^\top \hat{\sigma}^2}, \eqn{C_i = (X^\top W_i X)^{-1} X^\top W_i},
 \eqn{\hat{\sigma}^2 = \mathrm{RSS}/(n - \operatorname{tr}S)}; the adjusted significance level
 \eqn{\xi = \alpha k / \operatorname{tr}S} of da Silva & Fotheringham (2016) with the critical

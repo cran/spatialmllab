@@ -49,8 +49,13 @@ wasserstein1 <- function(a, b) {
 #' round(d$W)
 #' @export
 nnd_diagnostics <- function(xy, pred_xy, folds) {
+  geographic_once(nnd_run(xy, pred_xy, folds))
+}
+
+nnd_run <- function(xy, pred_xy, folds) {
   xy <- as_xy(xy)
   sets <- if (inherits(folds, "sml_folds")) stats::setNames(list(folds), folds$scheme) else folds
+  for (fs in sets) check_folds(fs, nrow(xy))
   origin <- c(min(xy[, 1L]), min(xy[, 2L]))
   cxy <- shift_origin(xy, origin)
   gj <- nearest_other(cxy)
@@ -76,6 +81,7 @@ nnd_diagnostics <- function(xy, pred_xy, folds) {
 cv_nnd <- function(xy, folds) {
   cxy <- shift_origin(as_xy(xy))
   n <- nrow(cxy)
+  check_folds(folds, n)
   if (folds$scheme == "bloo") {
     out <- rep(NA_real_, n)
     for (i in seq_len(n)) {

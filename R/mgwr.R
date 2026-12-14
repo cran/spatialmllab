@@ -50,10 +50,11 @@ uni_pass <- function(x, r, W) {
 mgwr_fit <- function(X, y, xy, cat = NULL, tol = 1e-5, max_iter = 200L, alpha = 0.05,
                      inference = TRUE) {
   kernel <- "bisquare"
-  A <- design_matrix(X, cat, TRUE)
-  y <- as.numeric(y)
+  check_cat_codes(X, cat)
+  A <- check_covariates(design_matrix(X, cat, TRUE))
   n <- nrow(A)
   k <- ncol(A)
+  y <- check_response(y, n)
   if (n > 10000L) stop("MGWR is limited to 10 000 samples.", call. = FALSE)
   pop_sd <- function(v) sqrt(mean((v - mean(v))^2))
   x_mean <- colMeans(A[, -1L, drop = FALSE])
@@ -65,10 +66,13 @@ mgwr_fit <- function(X, y, xy, cat = NULL, tol = 1e-5, max_iter = 200L, alpha = 
   Z[, -1L] <- sweep(sweep(A[, -1L, drop = FALSE], 2L, x_mean, "-"), 2L, x_sd, "/")
   ys <- (y - y_mean) / y_sd
   xy <- as_xy(xy)
+  if (nrow(xy) != n) {
+    stop("`xy` has ", nrow(xy), " rows but the covariates have ", n, " rows.", call. = FALSE)
+  }
   origin <- c(min(xy[, 1L]), min(xy[, 2L]))
   cxy <- shift_origin(xy, origin)
   D <- cross_dist(cxy, cxy)
-  b0 <- gwr_bounds(cxy, kernel, k)
+  b0 <-gwr_bounds(cxy, kernel, k)
   init <- golden_section(b0[1L], b0[2L], function(h) gwr_score(Z, ys, D, h, kernel, "AICc"),
                          int_score = TRUE)
   init_bw <- round(init$bw)
@@ -219,7 +223,7 @@ mgwr_coefficients_at <- function(object, xy) {
 #' }
 #' @export
 predict.sml_mgwr <- function(object, newdata, xy, ...) {
-  A <- design_matrix(as.matrix(newdata)[, object$names, drop = FALSE], object$cat, TRUE)
+  A <- design_matrix(newdata_columns(newdata, object$names), object$cat, TRUE)
   Z <- A
   Z[, -1L] <- sweep(sweep(A[, -1L, drop = FALSE], 2L, object$x_mean, "-"), 2L, object$x_sd, "/")
   unname(object$y_mean + object$y_sd * rowSums(Z * mgwr_coefficients_at(object, xy)))

@@ -79,7 +79,7 @@ cv_metrics <- function(y, yhat, task = c("regression", "classification"), proba 
 #' with row-standardised weights on the `k` nearest neighbours (\eqn{S_0 = n}),
 #' \eqn{z = e - \bar{e}}, and a one-sided permutation p-value
 #' \eqn{(1 + \#\{I_{perm} \ge I\}) / (R + 1)}. Neighbour ties are broken by the lower index.
-#' The permutations use R's generator, so the p-value differs from the plugin's while `I` is
+#' The permutations use R's generator, so the p-value differs from that of the Python reference implementation while `I` is
 #' identical.
 #'
 #' @param values Residuals.

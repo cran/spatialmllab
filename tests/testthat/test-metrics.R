@@ -1,4 +1,4 @@
-test_that("classification metrics equal the plugin's", {
+test_that("classification metrics equal the reference", {
   yc <- c(0, 1, 2, 2, 1, 0, 0, 2, 1, 1, 2, 0)
   pc <- c(0, 2, 2, 2, 1, 0, 1, 2, 1, 0, 2, 0)
   P <- matrix(0.1, 12, 3)
@@ -18,5 +18,5 @@ test_that("Moran's I and its permutation p-value", {
   r <- moran_i(samples$target, sxy, permutations = 99, seed = 1)
   expect_gt(r$I, 0.3)
   expect_equal(r$p, 0.01)
-  expect_null(moran_i(1:5, cbind(1:5, 1:5))$I)
+  expect_null(moran_i(1:5, cbind(1:5, 1:5) * 1000)$I)
 })

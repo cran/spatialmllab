@@ -7,7 +7,7 @@
 as_folds(fold, scheme = "custom", xy = NULL, radius = NULL, zero_based = FALSE)
 }
 \arguments{
-\item{fold}{Integer fold of every sample. With \code{zero_based = TRUE} the plugin convention is
+\item{fold}{Integer fold of every sample. With \code{zero_based = TRUE} the manifest convention is
 assumed (\verb{0..k-1}, \code{-1} = never tested) and converted to \verb{1..k}, \code{0} = never tested.}
 
 \item{scheme}{Scheme name recorded with the folds.}
@@ -16,13 +16,13 @@ assumed (\verb{0..k-1}, \code{-1} = never tested) and converted to \verb{1..k}, 
 
 \item{radius}{Buffer radius for \code{"bloo"}.}
 
-\item{zero_based}{Whether \code{fold} uses the plugin's zero-based ids.}
+\item{zero_based}{Whether \code{fold} uses the manifest's zero-based ids.}
 }
 \value{
 An \code{sml_folds} object.
 }
 \description{
-Wraps an existing fold assignment (for example one read from a plugin run manifest or from
+Wraps an existing fold assignment (for example one read from a run manifest or from
 the reference fixture) as an \code{sml_folds} object.
 }
 \examples{

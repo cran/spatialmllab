@@ -13,7 +13,7 @@ read_npz(path)
 For \code{.npz} a named list of arrays; for \code{.npy} one vector or matrix.
 }
 \description{
-A minimal reader for the arrays the plugin writes with \code{numpy.savez} (uncompressed):
+A minimal reader for arrays written with \code{numpy.savez} (uncompressed):
 little-endian \code{float64}, \code{float32}, \code{int64}, \code{int32} and \code{bool}, C or Fortran order, up to
 two dimensions.
 }

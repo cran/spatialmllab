@@ -6,14 +6,15 @@
 #' Fits the model on the training rows of every test fold and predicts the held-out rows; the
 #' metrics are computed on the pooled held-out predictions (see [cv_metrics()]) and Moran's I
 #' of the held-out residuals is added (see [moran_i()]). The same fold vector gives the same
-#' predictions as the plugin for the deterministic models (OLS, GWR at a fixed bandwidth).
+#' predictions as the Python reference implementation for the deterministic models (OLS, GWR at a fixed bandwidth).
 #'
 #' @param model `"ols"`, `"gwr"`, or a function `function(X, y, xy)` returning a function
 #'   `function(X, xy)` that predicts.
 #' @param X Covariates (matrix or data frame).
 #' @param y Response.
 #' @param xy Coordinates.
-#' @param folds An `sml_folds` object (any scheme, including buffered LOO).
+#' @param folds An `sml_folds` object (any scheme, including buffered LOO) built on the same
+#'   samples: one fold entry per row of `X`, otherwise an error is raised.
 #' @param cat Named level counts of categorical covariates.
 #' @param ... Passed to [gwr_fit()] for `model = "gwr"` (for example `bandwidth`).
 #' @param permutations Permutations for the Moran's I p-value (0 for none).
@@ -27,10 +28,18 @@
 #' unlist(cv$metrics)
 #' @export
 cross_validate <- function(model, X, y, xy, folds, cat = NULL, ..., permutations = 999L) {
+  geographic_once(cv_run(model, X, y, xy, folds, cat, ..., permutations = permutations))
+}
+
+cv_run <- function(model, X, y, xy, folds, cat, ..., permutations) {
   X <- as.data.frame(X)
-  y <- as.numeric(y)
+  n <- nrow(X)
+  y <- check_response(y, n)
   xy <- as_xy(xy)
-  n <- length(y)
+  if (nrow(xy) != n) {
+    stop("`xy` has ", nrow(xy), " rows but the covariates have ", n, " rows.", call. = FALSE)
+  }
+  check_folds(folds, n)
   fitter <- if (is.function(model)) model else switch(
     model,
     ols = function(X, y, xy) {

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Validation designs for spatial prediction (port of zero2spatialml core/folds.py).
+# Validation designs for spatial prediction.
 
 fold_schemes <- c("random", "blocks", "hex", "cluster", "bloo", "knndm")
 
@@ -16,7 +16,9 @@ fold_labels <- c(random = "Random k-fold", blocks = "Spatial blocks", hex = "Hex
 #'   \item{`blocks`}{square blocks of side `size` anchored at the sample extent minimum;
 #'     blocks are shuffled with the seed, sorted by sample count (largest first, stable) and
 #'     each goes to the fold with the fewest samples so far (Roberts et al. 2017; Valavi et
-#'     al. 2019).}
+#'     al. 2019). The seed only orders blocks that hold the same number of samples, so when the
+#'     block counts differ the folds are the same for every seed; to vary the assignment, vary
+#'     `size`.}
 #'   \item{`hex`}{pointy-top hexagons with the area of a `size` x `size` square, same balance.}
 #'   \item{`cluster`}{k-means++ on the coordinates, one fold per cluster (Brenning 2012).}
 #'   \item{`bloo`}{buffered leave-one-out: sample \eqn{i} is tested alone and every sample
@@ -31,21 +33,22 @@ fold_labels <- c(random = "Random k-fold", blocks = "Spatial blocks", hex = "Hex
 #'     allowed). When a one-sided Kolmogorov-Smirnov test does not show that samples are closer
 #'     to each other than prediction locations are to samples (\eqn{p \ge 0.05}), the random
 #'     k-fold design is returned. The kNNDM assignment involves no random draw, so it equals
-#'     the plugin's assignment exactly.}
+#'     the reference assignment exactly.}
 #' }
 #'
 #' The random, block and cluster designs use R's random number generator, so their fold
-#' labels differ from the plugin's (which uses NumPy's PCG64) for the same seed; the block
+#' labels differ from those of the Python reference implementation (which uses NumPy's PCG64) for the same seed; the block
 #' membership and the kNNDM folds do not depend on the generator. The caller's random number
 #' stream is left unchanged.
 #'
-#' @param xy Two-column matrix or data frame of projected coordinates (metres).
+#' @param xy Two-column matrix or data frame of projected coordinates (metres); coordinates that
+#'   look like longitude and latitude give a warning.
 #' @param scheme One of `"random"`, `"blocks"`, `"hex"`, `"cluster"`, `"bloo"`, `"knndm"`.
 #' @param k Number of folds (ignored by `"bloo"`).
 #' @param size Block side in metres (`"blocks"`, `"hex"`).
 #' @param radius Buffer radius in metres (`"bloo"`).
 #' @param pred_xy Prediction locations (`"knndm"`), a two-column matrix.
-#' @param seed Integer seed.
+#' @param seed Integer seed (block designs: only breaks ties between blocks of equal size).
 #' @return An object of class `sml_folds`: a list with `scheme`, `k`, `fold` (integer fold of
 #'   every sample, `1..k`; `0` marks a sample never tested), `size`, `radius`, `seed`, `note`,
 #'   `W` (kNNDM only), `blocks` (block id of every sample for the block schemes) and `xy`.
@@ -122,15 +125,15 @@ new_folds <- function(scheme, k, fold, size, radius, seed, note, W, blocks, xy) 
 
 #' Fold sets from a fold vector
 #'
-#' Wraps an existing fold assignment (for example one read from a plugin run manifest or from
+#' Wraps an existing fold assignment (for example one read from a run manifest or from
 #' the reference fixture) as an `sml_folds` object.
 #'
-#' @param fold Integer fold of every sample. With `zero_based = TRUE` the plugin convention is
+#' @param fold Integer fold of every sample. With `zero_based = TRUE` the manifest convention is
 #'   assumed (`0..k-1`, `-1` = never tested) and converted to `1..k`, `0` = never tested.
 #' @param scheme Scheme name recorded with the folds.
 #' @param xy Sample coordinates (required for `"bloo"`).
 #' @param radius Buffer radius for `"bloo"`.
-#' @param zero_based Whether `fold` uses the plugin's zero-based ids.
+#' @param zero_based Whether `fold` uses the manifest's zero-based ids.
 #' @return An `sml_folds` object.
 #' @examples
 #' as_folds(c(0, 1, 2, 0, 1, 2), "random", zero_based = TRUE)$fold

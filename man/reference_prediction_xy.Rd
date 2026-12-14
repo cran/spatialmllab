@@ -7,7 +7,7 @@
 reference_prediction_xy(max_points = 20000L)
 }
 \arguments{
-\item{max_points}{Number of locations (20 000 in the plugin).}
+\item{max_points}{Number of locations.}
 }
 \value{
 A two-column matrix of coordinates.
@@ -15,7 +15,7 @@ A two-column matrix of coordinates.
 \description{
 Cell centres of the 240 x 240 demo grid (50 m cells, \eqn{x_{min} = 500000},
 \eqn{y_{max} = 4262000}): every cell is valid, and 20 000 cells are picked at evenly spaced
-positions of the row-major cell order, as the plugin's \code{CovariateStack.valid_cells} does.
+positions of the row-major cell order (see \code{\link[=grid_xy]{grid_xy()}}).
 }
 \examples{
 dim(reference_prediction_xy())

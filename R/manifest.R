@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Reading the plugin's run manifest (JSON schema 1) and its .table.npz.
+# Reading a JSON run manifest (schema 1) and its .table.npz.
 
 #' SHA-256 of a sample table
 #'
-#' The hash the plugin records for a sample table: SHA-256 of the little-endian float64 bytes
+#' The hash a run manifest records for a sample table: SHA-256 of the little-endian float64 bytes
 #' of `X` (row-major), `y` and `xy` (row-major), concatenated. Needs R 4.5.0 or later
 #' (`tools::sha256sum()`).
 #'
-#' @param X Covariate matrix as stored by the plugin (categorical columns as codes).
+#' @param X Covariate matrix as stored in the sample table (categorical columns as codes).
 #' @param y Response.
 #' @param xy Coordinates.
 #' @return Hexadecimal string.
@@ -26,7 +26,7 @@ table_sha256 <- function(X, y, xy) {
 
 #' Read a NumPy .npy or .npz file
 #'
-#' A minimal reader for the arrays the plugin writes with `numpy.savez` (uncompressed):
+#' A minimal reader for arrays written with `numpy.savez` (uncompressed):
 #' little-endian `float64`, `float32`, `int64`, `int32` and `bool`, C or Fortran order, up to
 #' two dimensions.
 #'
@@ -82,12 +82,15 @@ read_npy <- function(path) {
   values
 }
 
-#' Read a 02SpatialML run manifest
+#' Read a run manifest
 #'
-#' Reads the JSON run manifest (schema 1) written by the QGIS plugin and, when present, the
+#' Reads a JSON run manifest (schema 1) and, when present, the
 #' sample table stored beside it (`<name>.table.npz`). The table hash is checked against the
 #' manifest (R 4.5.0 or later) and every fold set is converted to an `sml_folds` object, so a
 #' study can be re-run in R with the same validation designs. Needs the jsonlite package.
+#'
+#' The `software` block records the versions of the writing application; its keys are free-form
+#' and kept as read, so schema 1 manifests written with other or older key names are accepted.
 #'
 #' @param path Path of the manifest `.json`.
 #' @param table Whether to read the sample table.

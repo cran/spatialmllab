@@ -1,15 +1,15 @@
-test_that("AOA with unit weights and no folds equals the plugin's", {
+test_that("AOA with unit weights and no folds equals the reference", {
   a <- aoa_train(sX, cat = c(c4 = 4))
-  ref <- ref_csv("plugin_values", "aoa_unit_nofolds.csv")
+  ref <- ref_csv("reference_values", "aoa_unit_nofolds.csv")
   expect_lt(rel_err(a$d_bar, pv("aoa_unit_nofolds", "d_bar")), 1e-12)
   expect_lt(rel_err(a$threshold, pv("aoa_unit_nofolds", "threshold")), 1e-12)
   expect_lt(rel_err(a$train_di, ref$train_di), 1e-12)
 })
 
-test_that("weighted AOA on the blocks_2000 design equals the plugin's", {
+test_that("weighted AOA on the blocks_2000 design equals the reference", {
   w <- c(c1 = 1, c2 = 0.6, c3 = 0.3, c4 = 0.2, c5 = 0)
   a <- aoa_train(sX, w, reference_folds()$blocks_2000, cat = c(c4 = 4))
-  ref <- ref_csv("plugin_values", "aoa_weighted_blocks.csv")
+  ref <- ref_csv("reference_values", "aoa_weighted_blocks.csv")
   expect_lt(rel_err(a$d_bar, pv("aoa_weighted_blocks", "d_bar")), 1e-12)
   expect_lt(rel_err(a$threshold, pv("aoa_weighted_blocks", "threshold")), 1e-12)
   expect_lt(rel_err(a$train_di, ref$train_di), 1e-12)
@@ -30,4 +30,11 @@ test_that("AOA with buffered LOO and weight checks", {
   expect_error(aoa_train(sX, c(0, 0, 0, 0, 0)), "zero")
   expect_error(aoa_train(sX, c(1, 1)), "do not match")
   expect_equal(aoa_threshold(c(0.1, 0.2, 0.25, 0.3, 0.9)), 0.45)
+})
+
+test_that("AOA refuses fold sets of another length and missing columns", {
+  f <- make_folds(sxy[1:100, ], "random", k = 5)
+  expect_error(aoa_train(sX, cat = c(c4 = 4), folds = f), "100 entries but the data have 400 rows")
+  a <- aoa_train(sX[, 1:3])
+  expect_error(predict(a, sX[1:3, 1:2]), "lacks the covariate used in the fit: c3")
 })

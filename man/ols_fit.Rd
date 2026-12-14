@@ -9,9 +9,10 @@ ols_fit(X, y, cat = NULL)
 \arguments{
 \item{X}{Covariates (matrix or data frame).}
 
-\item{y}{Response.}
+\item{y}{Response (no missing values).}
 
-\item{cat}{Named level counts of categorical covariates (see \code{\link[=design_matrix]{design_matrix()}}).}
+\item{cat}{Named level counts of categorical covariates (see \code{\link[=design_matrix]{design_matrix()}}); a count
+below the highest code plus one is an error.}
 }
 \value{
 An object of class \code{sml_ols}.

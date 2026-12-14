@@ -25,7 +25,7 @@ variogram_empirical <- function(xy, z, n_lags = 15L, max_dist = NULL) {
   n <- length(z)
   if (n < 10L) stop("The variogram needs at least ten samples.", call. = FALSE)
   if (n > 3000L) {
-    stop("More than 3000 samples: pass a subsample (the plugin draws one with NumPy).", call. = FALSE)
+    stop("More than 3000 samples: pass a subsample.", call. = FALSE)
   }
   iu <- which(upper.tri(diag(n)), arr.ind = TRUE)
   iu <- iu[order(iu[, 1L], iu[, 2L]), , drop = FALSE]

@@ -1,8 +1,7 @@
 # spatialmllab
 
-spatialmllab is the analytical core of the QGIS plugin
-[02SpatialML](https://gitlab.com/geophilo1/zero2spatialml) (`zero2spatialml`) in base R. It
-covers the steps of a predictive-mapping study that decide whether a map can be trusted:
+spatialmllab implements in base R the steps of a predictive-mapping study that decide whether
+a map can be trusted:
 
 - validation designs: random k-fold, square and hexagonal blocks, coordinate clusters,
   buffered leave-one-out and kNNDM (`make_folds()`);
@@ -14,11 +13,12 @@ covers the steps of a predictive-mapping study that decide whether a map can be 
 - cross-validation on a fixed design, pooled metrics and Moran's I of residuals
   (`cross_validate()`, `cv_metrics()`, `moran_i()`);
 - the dissimilarity index and area of applicability (`aoa_train()`);
-- the plugin's JSON run manifest and NumPy sample table (`read_manifest()`, `read_npz()`).
+- a JSON run manifest (schema 1) and its NumPy sample table (`read_manifest()`, `read_npz()`).
 
 The package imports only base R (`stats`, `utils`, `tools`). `sf` points and `terra` rasters
-are accepted when those packages are installed. The test suite reproduces the plugin's
-reference study (`tests/fixtures/reference_v1` of the plugin) to $10^{-9}$ relative.
+are accepted when those packages are installed. The test suite reproduces the bundled
+reference study (`inst/extdata/reference_v1`), computed with an independent Python
+implementation, to $10^{-9}$ relative.
 
 ## Installation
 
@@ -33,7 +33,7 @@ remotes::install_gitlab("geophilo1/spatialmllab")
 ```r
 library(spatialmllab)
 
-s <- reference_samples()                   # 400 samples of the plugin's demo landscape
+s <- reference_samples()                   # 400 samples of the bundled demo landscape
 xy <- s[, c("x", "y")]
 pred <- reference_prediction_xy()          # 20 000 prediction cells
 
@@ -89,7 +89,7 @@ $$
 \text{AOA} = \{x : \mathrm{DI}(x) \le Q_3 + 1.5\,\mathrm{IQR}\} .
 $$
 
-## Agreement with the plugin
+## Agreement with reference values
 
 | Quantity | Reference | Agreement |
 |---|---|---|
@@ -101,10 +101,10 @@ $$
 | OLS CV metrics on 2 km blocks | `metrics.json` | $< 10^{-9}$ relative |
 | semivariogram fit | `metrics.json`, spatialcv 0.1.1 | $< 10^{-9}$ relative |
 | sample table SHA-256 | `metrics.json` | identical |
-| GWR bandwidth search, MGWR, AOA, VIF, metrics | plugin engines (`data-raw/`) | $10^{-6}$ to $10^{-12}$ |
+| GWR bandwidth search, MGWR, AOA, VIF, metrics | Python reference implementation (`data-raw/`) | $10^{-6}$ to $10^{-12}$ |
 
 Random, block and cluster fold labels use R's random number generator and differ from the
-plugin's for the same seed; block membership does not.
+Python reference implementation's for the same seed; block membership does not.
 
 ## Citation
 

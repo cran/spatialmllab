@@ -6,18 +6,20 @@
 \alias{spatialmllab-package}
 \title{spatialmllab: spatial validation, GWR and area of applicability}
 \description{
-The analytical core of the QGIS plugin 02SpatialML (\code{zero2spatialml}) in base R:
+Spatial validation, local regression and area of applicability in base R:
 validation designs (\code{\link[=make_folds]{make_folds()}}), nearest-neighbour distance diagnostics
 (\code{\link[=nnd_diagnostics]{nnd_diagnostics()}}, \code{\link[=wasserstein1]{wasserstein1()}}), semivariograms (\code{\link[=fit_variogram]{fit_variogram()}}), OLS
 (\code{\link[=ols_fit]{ols_fit()}}), GWR (\code{\link[=gwr_fit]{gwr_fit()}}) and MGWR (\code{\link[=mgwr_fit]{mgwr_fit()}}), cross-validation
 (\code{\link[=cross_validate]{cross_validate()}}, \code{\link[=cv_metrics]{cv_metrics()}}, \code{\link[=moran_i]{moran_i()}}), the dissimilarity index and area of
-applicability (\code{\link[=aoa_train]{aoa_train()}}) and the plugin's run manifest (\code{\link[=read_manifest]{read_manifest()}}).
-The test suite reproduces the plugin's reference values (\code{\link[=reference_samples]{reference_samples()}}).
+applicability (\code{\link[=aoa_train]{aoa_train()}}) and JSON run manifests (\code{\link[=read_manifest]{read_manifest()}}).
+The test suite reproduces the bundled reference study (\code{\link[=reference_samples]{reference_samples()}}), checked
+against reference values from an independent Python implementation.
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://gitlab.com/geophilo1/spatialmllab}
+  \item \url{https://geophilo1.gitlab.io/spatialmllab/}
 }
 
 }

@@ -1,12 +1,12 @@
 test_that("empirical variogram equals spatialcv 0.1.1 (lags, gamma, pair counts)", {
   e <- variogram_empirical(sxy, samples$target)
-  par <- ref_csv("plugin_values", "parity_variogram.csv")
+  par <- ref_csv("reference_values", "parity_variogram.csv")
   expect_lt(rel_err(e$lag, par$lag), 1e-9)
   expect_lt(rel_err(e$gamma, par$gamma), 1e-9)
   expect_identical(e$npairs, as.numeric(par$count))
 })
 
-test_that("variogram fit reproduces metrics.json and both plugin model fits", {
+test_that("variogram fit reproduces metrics.json and both reference model fits", {
   v <- fit_variogram(sxy, samples$target)
   expect_identical(v$model, ref_metrics$variogram$model)
   expect_equal(v$nugget, ref_metrics$variogram$nugget)

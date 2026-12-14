@@ -16,7 +16,8 @@ cross_validate(model, X, y, xy, folds, cat = NULL, ..., permutations = 999L)
 
 \item{xy}{Coordinates.}
 
-\item{folds}{An \code{sml_folds} object (any scheme, including buffered LOO).}
+\item{folds}{An \code{sml_folds} object (any scheme, including buffered LOO) built on the same
+samples: one fold entry per row of \code{X}, otherwise an error is raised.}
 
 \item{cat}{Named level counts of categorical covariates.}
 
@@ -32,7 +33,7 @@ and \code{fold}.
 Fits the model on the training rows of every test fold and predicts the held-out rows; the
 metrics are computed on the pooled held-out predictions (see \code{\link[=cv_metrics]{cv_metrics()}}) and Moran's I
 of the held-out residuals is added (see \code{\link[=moran_i]{moran_i()}}). The same fold vector gives the same
-predictions as the plugin for the deterministic models (OLS, GWR at a fixed bandwidth).
+predictions as the Python reference implementation for the deterministic models (OLS, GWR at a fixed bandwidth).
 }
 \examples{
 s <- reference_samples()

@@ -19,7 +19,7 @@ grid_xy(x_min, y_max, cell, cols, rows, max_points = 20000L)
 A two-column matrix of cell-centre coordinates.
 }
 \description{
-The rule the plugin uses to pick prediction locations from a covariate grid: a stride is
+The rule used to pick prediction locations from a covariate grid: a stride is
 chosen so that at most four times \code{max_points} cells remain, and when more than
 \code{max_points} remain, cells at the evenly spaced positions
 \eqn{\lfloor i\,(m-1)/(\text{max\_points}-1) \rfloor} of the row-major order are kept. All

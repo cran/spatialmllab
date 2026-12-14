@@ -7,7 +7,7 @@
 table_sha256(X, y, xy)
 }
 \arguments{
-\item{X}{Covariate matrix as stored by the plugin (categorical columns as codes).}
+\item{X}{Covariate matrix as stored in the sample table (categorical columns as codes).}
 
 \item{y}{Response.}
 
@@ -17,7 +17,7 @@ table_sha256(X, y, xy)
 Hexadecimal string.
 }
 \description{
-The hash the plugin records for a sample table: SHA-256 of the little-endian float64 bytes
+The hash a run manifest records for a sample table: SHA-256 of the little-endian float64 bytes
 of \code{X} (row-major), \code{y} and \code{xy} (row-major), concatenated. Needs R 4.5.0 or later
 (\code{tools::sha256sum()}).
 }

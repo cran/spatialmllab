@@ -23,7 +23,11 @@ A list with \code{bw} (rounded to two decimals), \code{score} and \code{trace} (
 \description{
 The search used for GWR and MGWR bandwidths (\code{sel_bw.golden_section} of PySAL mgwr):
 \eqn{\delta = 0.38197}, integer steps for adaptive kernels, stop when two scores differ by
-less than \code{tol}; scores are cached.
+less than \code{tol}; scores are cached. As in PySAL mgwr, the bounds \code{a} and \code{c} themselves are
+never scored: the first trial values lie inside the interval, so when the score keeps falling
+towards a bound the search stops at the last interior value next to it. This is kept for
+parity with PySAL mgwr; when \code{trace} ends next to a bound, compare the score at the bound
+directly.
 }
 \examples{
 golden_section(0, 10, function(h) (h - 3.3)^2)$bw
